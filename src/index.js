@@ -23,12 +23,12 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const { title, description } = JSON.parse(body);
-        if (!title) {
+        if (!title || !title.trim()) {
           res.writeHead(400);
           res.end(JSON.stringify({ error: 'title is required' }));
           return;
         }
-        const task = store.create(title, description);
+        const task = store.create(title.trim(), description);
         res.writeHead(201);
         res.end(JSON.stringify(task));
       } catch (e) {
@@ -61,6 +61,14 @@ const server = http.createServer((req, res) => {
       req.on('end', () => {
         try {
           const updates = JSON.parse(body);
+          if (updates.title !== undefined && (!updates.title || !updates.title.trim())) {
+            res.writeHead(400);
+            res.end(JSON.stringify({ error: 'title is required' }));
+            return;
+          }
+          if (updates.title) {
+            updates.title = updates.title.trim();
+          }
           const task = store.update(id, updates);
           if (!task) {
             res.writeHead(404);
