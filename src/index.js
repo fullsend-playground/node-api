@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const { title, description } = JSON.parse(body);
-        if (!title || !title.trim()) {
+        if (typeof title !== 'string' || !title.trim()) {
           res.writeHead(400);
           res.end(JSON.stringify({ error: 'title is required' }));
           return;
@@ -61,7 +61,7 @@ const server = http.createServer((req, res) => {
       req.on('end', () => {
         try {
           const updates = JSON.parse(body);
-          if (updates.title !== undefined && (!updates.title || !updates.title.trim())) {
+          if (updates.title !== undefined && (typeof updates.title !== 'string' || !updates.title.trim())) {
             res.writeHead(400);
             res.end(JSON.stringify({ error: 'title is required' }));
             return;

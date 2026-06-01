@@ -84,6 +84,18 @@ describe('POST /tasks title validation', () => {
     assert.strictEqual(res.body.error, 'title is required');
   });
 
+  it('rejects numeric title with 400', async () => {
+    const res = await request('POST', '/tasks', { title: 123 });
+    assert.strictEqual(res.statusCode, 400);
+    assert.strictEqual(res.body.error, 'title is required');
+  });
+
+  it('rejects boolean title with 400', async () => {
+    const res = await request('POST', '/tasks', { title: true });
+    assert.strictEqual(res.statusCode, 400);
+    assert.strictEqual(res.body.error, 'title is required');
+  });
+
   it('accepts valid title and trims whitespace', async () => {
     const res = await request('POST', '/tasks', { title: '  Buy groceries  ' });
     assert.strictEqual(res.statusCode, 201);
@@ -112,6 +124,15 @@ describe('PATCH /tasks/:id title validation', () => {
     const id = createRes.body.id;
 
     const res = await request('PATCH', `/tasks/${id}`, { title: '' });
+    assert.strictEqual(res.statusCode, 400);
+    assert.strictEqual(res.body.error, 'title is required');
+  });
+
+  it('rejects numeric title update with 400', async () => {
+    const createRes = await request('POST', '/tasks', { title: 'Original' });
+    const id = createRes.body.id;
+
+    const res = await request('PATCH', `/tasks/${id}`, { title: 42 });
     assert.strictEqual(res.statusCode, 400);
     assert.strictEqual(res.body.error, 'title is required');
   });
