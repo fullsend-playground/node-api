@@ -5,7 +5,15 @@ const store = new TaskStore();
 const PORT = process.env.PORT || 3000;
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  let url;
+  try {
+    url = new URL(req.url, `http://${req.headers.host}`);
+  } catch (e) {
+    res.setHeader('Content-Type', 'application/json');
+    res.writeHead(400);
+    res.end(JSON.stringify({ error: 'bad request' }));
+    return;
+  }
   const method = req.method;
 
   res.setHeader('Content-Type', 'application/json');

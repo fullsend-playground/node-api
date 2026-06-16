@@ -59,6 +59,39 @@ after(() => {
   });
 });
 
+function rawRequest(method, rawPath) {
+  return new Promise((resolve, reject) => {
+    const parsedBase = new URL(baseUrl);
+    const options = {
+      hostname: parsedBase.hostname,
+      port: parsedBase.port,
+      path: rawPath,
+      method,
+      headers: { 'Content-Type': 'application/json' },
+    };
+    const req = http.request(options, (res) => {
+      let data = '';
+      res.on('data', chunk => { data += chunk; });
+      res.on('end', () => {
+        resolve({
+          statusCode: res.statusCode,
+          body: data ? JSON.parse(data) : null,
+        });
+      });
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+describe('Malformed URL handling', () => {
+  it('returns 400 for URL that triggers parsing failure instead of crashing', async () => {
+    const res = await rawRequest('GET', '///');
+    assert.strictEqual(res.statusCode, 400);
+    assert.strictEqual(res.body.error, 'bad request');
+  });
+});
+
 describe('POST /tasks title validation', () => {
   it('rejects empty string title with 400', async () => {
     const res = await request('POST', '/tasks', { title: '' });
