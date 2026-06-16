@@ -74,7 +74,7 @@ const server = http.createServer((req, res) => {
             res.end(JSON.stringify({ error: 'title is required' }));
             return;
           }
-          if (updates.title) {
+          if (updates.title !== undefined) {
             updates.title = updates.title.trim();
           }
           const task = store.update(id, updates);

@@ -170,6 +170,15 @@ describe('PATCH /tasks/:id title validation', () => {
     assert.strictEqual(res.body.error, 'title is required');
   });
 
+  it('rejects null title update with 400', async () => {
+    const createRes = await request('POST', '/tasks', { title: 'Original' });
+    const id = createRes.body.id;
+
+    const res = await request('PATCH', `/tasks/${id}`, { title: null });
+    assert.strictEqual(res.statusCode, 400);
+    assert.strictEqual(res.body.error, 'title is required');
+  });
+
   it('accepts valid title update and trims whitespace', async () => {
     const createRes = await request('POST', '/tasks', { title: 'Original' });
     const id = createRes.body.id;
