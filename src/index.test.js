@@ -140,6 +140,12 @@ describe('POST /tasks title validation', () => {
     assert.strictEqual(res.statusCode, 201);
     assert.strictEqual(res.body.title, 'Clean house');
   });
+
+  it('preserves description with leading/trailing whitespace', async () => {
+    const res = await request('POST', '/tasks', { title: 'Task', description: '  spaced out  ' });
+    assert.strictEqual(res.statusCode, 201);
+    assert.strictEqual(res.body.description, '  spaced out  ');
+  });
 });
 
 describe('PATCH /tasks/:id title validation', () => {
@@ -196,5 +202,14 @@ describe('PATCH /tasks/:id title validation', () => {
     assert.strictEqual(res.statusCode, 200);
     assert.strictEqual(res.body.title, 'Keep this');
     assert.strictEqual(res.body.completed, true);
+  });
+
+  it('preserves description with leading/trailing whitespace on update', async () => {
+    const createRes = await request('POST', '/tasks', { title: 'Original' });
+    const id = createRes.body.id;
+
+    const res = await request('PATCH', `/tasks/${id}`, { description: '  spaced out  ' });
+    assert.strictEqual(res.statusCode, 200);
+    assert.strictEqual(res.body.description, '  spaced out  ');
   });
 });
