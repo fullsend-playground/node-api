@@ -9,5 +9,8 @@
     "test": "node --test src/**/*.test.js"
   },
   "keywords": ["api", "rest", "tasks"],
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
 }

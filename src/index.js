@@ -5,7 +5,15 @@ const store = new TaskStore();
 const PORT = process.env.PORT || 3000;
 
 const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  let url;
+  try {
+    url = new URL(req.url, `http://${req.headers.host}`);
+  } catch (e) {
+    res.setHeader('Content-Type', 'application/json');
+    res.writeHead(400);
+    res.end(JSON.stringify({ error: 'bad request' }));
+    return;
+  }
   const method = req.method;
 
   res.setHeader('Content-Type', 'application/json');
@@ -23,12 +31,12 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const { title, description } = JSON.parse(body);
-        if (!title) {
+        if (typeof title !== 'string' || !title.trim()) {
           res.writeHead(400);
           res.end(JSON.stringify({ error: 'title is required' }));
           return;
         }
-        const task = store.create(title, description);
+        const task = store.create(title.trim(), description);
         res.writeHead(201);
         res.end(JSON.stringify(task));
       } catch (e) {
@@ -61,6 +69,14 @@ const server = http.createServer((req, res) => {
       req.on('end', () => {
         try {
           const updates = JSON.parse(body);
+          if (updates.title !== undefined && (typeof updates.title !== 'string' || !updates.title.trim())) {
+            res.writeHead(400);
+            res.end(JSON.stringify({ error: 'title is required' }));
+            return;
+          }
+          if (updates.title !== undefined) {
+            updates.title = updates.title.trim();
+          }
           const task = store.update(id, updates);
           if (!task) {
             res.writeHead(404);
